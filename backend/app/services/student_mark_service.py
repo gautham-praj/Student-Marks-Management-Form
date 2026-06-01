@@ -69,3 +69,78 @@ def create_student_mark(
     db.refresh(student_mark)
 
     return student_mark
+
+def get_student_marks_report(
+    db: Session,
+    page: int = 1,
+    page_size: int = 10,
+    student_name: str | None = None,
+    semester: int | None = None,
+    subject: str | None = None,
+    status: str | None = None
+):
+    query = (
+        db.query(StudentMark, Student)
+        .join(
+            Student,
+            Student.id == StudentMark.student_id
+        )
+    )
+
+    if student_name:
+        query = query.filter(
+            Student.student_name.ilike(
+                f"%{student_name}%"
+            )
+        )
+
+    if semester:
+        query = query.filter(
+            StudentMark.semester == semester
+        )
+
+    if subject:
+        query = query.filter(
+            StudentMark.subject.ilike(
+                f"%{subject}%"
+            )
+        )
+
+    if status:
+        query = query.filter(
+            StudentMark.status == status
+        )
+
+    total = query.count()
+
+    records = (
+        query
+        .offset((page - 1) * page_size)
+        .limit(page_size)
+        .all()
+    )
+
+    items = []
+
+    for mark, student in records:
+        items.append(
+            {
+                "id": mark.id,
+                "student_id": student.id,
+                "student_name": student.student_name,
+                "created_at": mark.created_at,
+                "semester": mark.semester,
+                "subject": mark.subject,
+                "marks": mark.marks,
+                "out_of_marks": mark.out_of_marks,
+                "percentage": float(mark.percentage),
+                "status": mark.status
+            }
+        )
+
+    return {
+        "items": items,
+        "total": total,
+        "page": page,
+        "page_size": page_size
+    }

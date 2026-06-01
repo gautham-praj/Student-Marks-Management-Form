@@ -10,7 +10,7 @@ from sqlalchemy import (
     func,
     CheckConstraint
 )
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database.base import Base
 
@@ -73,4 +73,9 @@ class StudentMark(Base):
     created_at: Mapped[datetime] = mapped_column(
     DateTime(timezone=True),
     server_default=func.now()
+    )
+
+    student = relationship(
+        "Student",
+        back_populates="marks"
     )

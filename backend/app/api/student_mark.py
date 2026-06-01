@@ -3,8 +3,14 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.schemas.student_mark import StudentMarkCreate
-from app.services.student_mark_service import create_student_mark
+from app.services.student_mark_service import (
+    create_student_mark,
+    get_student_marks_report
+)
+
 from app.database.dependencies import get_db
+
+from app.schemas.report import StudentMarkReportResponse
 
 from app.exceptions.student_mark import (
     StudentNotFoundError, DuplicateSubjectError
@@ -42,3 +48,26 @@ def create_mark(
             status_code=400,
             detail="Subject already exists for this semester"
         )
+    
+@router.get(
+    "/",
+    response_model=StudentMarkReportResponse
+)
+def get_report(
+    page: int = 1,
+    page_size: int = 10,
+    student_name: str | None = None,
+    semester: int | None = None,
+    subject: str | None = None,
+    status: str | None = None,
+    db: Session = Depends(get_db)
+):
+    return get_student_marks_report(
+        db=db,
+        page=page,
+        page_size=page_size,
+        student_name=student_name,
+        semester=semester,
+        subject=subject,
+        status=status
+    )
