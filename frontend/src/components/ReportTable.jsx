@@ -140,7 +140,7 @@ function ReportTable({
                     <tr>
                         <th>Select</th>
                         <th>Student Name</th>
-                        <th>Date</th>
+                        <th>DOB</th>
                         <th>Semester</th>
                         <th>Subject</th>
                         <th>Marks</th>
@@ -168,7 +168,7 @@ function ReportTable({
                             </td>
 
                             <td>
-                                {record.created_at}
+                                {record.dob}
                             </td>
 
                             <td>
