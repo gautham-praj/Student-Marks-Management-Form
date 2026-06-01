@@ -60,6 +60,8 @@ def get_report(
     semester: int | None = None,
     subject: str | None = None,
     status: str | None = None,
+    sort_by: str | None = None,
+    order: str = "asc",
     db: Session = Depends(get_db)
 ):
     return get_student_marks_report(
@@ -69,5 +71,7 @@ def get_report(
         student_name=student_name,
         semester=semester,
         subject=subject,
-        status=status
+        status=status,
+        sort_by=sort_by,
+        order=order
     )

@@ -77,7 +77,9 @@ def get_student_marks_report(
     student_name: str | None = None,
     semester: int | None = None,
     subject: str | None = None,
-    status: str | None = None
+    status: str | None = None,
+    sort_by: str | None = None,
+    order: str = "asc"
 ):
     query = (
         db.query(StudentMark, Student)
@@ -86,6 +88,8 @@ def get_student_marks_report(
             Student.id == StudentMark.student_id
         )
     )
+
+    # Filters
 
     if student_name:
         query = query.filter(
@@ -110,6 +114,32 @@ def get_student_marks_report(
         query = query.filter(
             StudentMark.status == status
         )
+
+    # Sorting
+
+    SORTABLE_COLUMNS = {
+        "student_name": Student.student_name,
+        "semester": StudentMark.semester,
+        "subject": StudentMark.subject,
+        "marks": StudentMark.marks,
+        "out_of_marks": StudentMark.out_of_marks,
+        "percentage": StudentMark.percentage,
+        "status": StudentMark.status,
+        "created_at": StudentMark.created_at
+    }
+
+    if sort_by:
+        column = SORTABLE_COLUMNS.get(sort_by)
+
+        if column:
+            if order.lower() == "desc":
+                query = query.order_by(
+                    column.desc()
+                )
+            else:
+                query = query.order_by(
+                    column.asc()
+                )
 
     total = query.count()
 
