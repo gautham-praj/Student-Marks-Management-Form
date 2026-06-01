@@ -1,8 +1,12 @@
 import api from "../services/api"
-import { useState } from "react"
+import { useState, useEffect } from "react"
 
-function StudentForm() {
+function StudentForm({
+    editingRecord,
+    setEditingRecord
+}) {
     const [formData, setFormData] = useState({
+        id: null,
         student_name: "",
         dob: "",
         semester: "",
@@ -10,7 +14,25 @@ function StudentForm() {
         marks: "",
         out_of_marks: ""
     })
-    
+
+    useEffect(() => {
+
+        if (!editingRecord) {
+            return
+        }
+
+        setFormData({
+            id: editingRecord.id,
+            student_name: editingRecord.student_name,
+            dob: "",
+            semester: editingRecord.semester,
+            subject: editingRecord.subject,
+            marks: editingRecord.marks,
+            out_of_marks: editingRecord.out_of_marks
+        })
+
+    }, [editingRecord])    
+
     const handleChange = (event) => {
         setFormData({
             ...formData,
@@ -19,67 +41,103 @@ function StudentForm() {
     }
 
     const handleSubmit = async (event) => {
+
         event.preventDefault()
 
         try {
 
-            const studentsResponse = await api.get(
-                "/students"
-            )
+            if (editingRecord) {
 
-            const existingStudent =
-                studentsResponse.data.find(
-                    (student) =>
-                        student.student_name === formData.student_name &&
-                        student.dob === formData.dob
-                )
-
-            let studentId
-
-            if (existingStudent) {
-
-                studentId = existingStudent.id
-
-            } else {
-
-                const studentResponse = await api.post(
-                    "/students",
+                await api.put(
+                    `/student-marks/${formData.id}`,
                     {
-                        student_name: formData.student_name,
-                        dob: formData.dob
+                        semester: Number(
+                            formData.semester
+                        ),
+                        subject: formData.subject,
+                        marks: Number(
+                            formData.marks
+                        ),
+                        out_of_marks: Number(
+                            formData.out_of_marks
+                        )
                     }
                 )
 
-                studentId = studentResponse.data.id
-            }
+                alert(
+                    "Record updated successfully"
+                )
 
-            await api.post(
-                "/student-marks",
-                {
-                    student_id: studentId,
-                    semester: Number(
-                        formData.semester
-                    ),
-                    subject: formData.subject,
-                    marks: Number(
-                        formData.marks
-                    ),
-                    out_of_marks: Number(
-                        formData.out_of_marks
+                setEditingRecord(null)
+
+            } else {
+
+                const studentsResponse =
+                    await api.get("/students")
+
+                const existingStudent =
+                    studentsResponse.data.find(
+                        (student) =>
+                            student.student_name === formData.student_name &&
+                            student.dob === formData.dob
                     )
-                }
-            )
 
-            alert(
-                "Student mark saved successfully"
-            )
+                let studentId
+
+                if (existingStudent) {
+
+                    studentId = existingStudent.id
+
+                } else {
+
+                    const studentResponse =
+                        await api.post(
+                            "/students",
+                            {
+                                student_name:
+                                    formData.student_name,
+                                dob:
+                                    formData.dob
+                            }
+                        )
+
+                    studentId =
+                        studentResponse.data.id
+                }
+
+                await api.post(
+                    "/student-marks",
+                    {
+                        student_id:
+                            studentId,
+                        semester:
+                            Number(
+                                formData.semester
+                            ),
+                        subject:
+                            formData.subject,
+                        marks:
+                            Number(
+                                formData.marks
+                            ),
+                        out_of_marks:
+                            Number(
+                                formData.out_of_marks
+                            )
+                    }
+                )
+
+                alert(
+                    "Student mark saved successfully"
+                )
+            }
 
         } catch (error) {
 
             console.error(error)
 
             alert(
-                "Failed to save student mark"
+                "Operation failed"
             )
         }
     }
@@ -165,7 +223,11 @@ function StudentForm() {
                 </div>
 
                 <button type="submit">
-                    Save
+                    {
+                        editingRecord
+                            ? "Update"
+                            : "Save"
+                    }
                 </button>
             </form>
         </div>

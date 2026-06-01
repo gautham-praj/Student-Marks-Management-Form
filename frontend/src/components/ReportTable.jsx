@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react"
 import api from "../services/api"
 
-function ReportTable() {
+function ReportTable({
+    setEditingRecord
+}) {
 
     const [records, setRecords] = useState([])
 
@@ -20,6 +22,34 @@ function ReportTable() {
         } catch (error) {
 
             console.error(error)
+        }
+    }
+
+    const deleteRecord = async (id) => {
+
+        const confirmed = window.confirm(
+            "Delete this record?"
+        )
+
+        if (!confirmed) {
+            return
+        }
+
+        try {
+
+            await api.delete(
+                `/student-marks/${id}`
+            )
+
+            loadRecords()
+
+        } catch (error) {
+
+            console.error(error)
+
+            alert(
+                "Failed to delete record"
+            )
         }
     }
 
@@ -43,6 +73,7 @@ function ReportTable() {
                         <th>Out Of Marks</th>
                         <th>Percentage</th>
                         <th>Status</th>
+                        <th>Actions</th>
                     </tr>
                 </thead>
 
@@ -88,6 +119,23 @@ function ReportTable() {
 
                             <td>
                                 {record.status}
+                            </td>
+
+                            <td>
+                                <button
+                                    onClick={() =>
+                                        setEditingRecord(record)
+                                    }
+                                >
+                                    Edit
+                                </button>
+                                <button
+                                    onClick={() =>
+                                        deleteRecord(record.id)
+                                    }
+                                >
+                                    Delete
+                                </button>
                             </td>
 
                         </tr>
