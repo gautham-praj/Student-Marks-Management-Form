@@ -2,7 +2,8 @@ import { useEffect, useState } from "react"
 import api from "../services/api"
 
 function ReportTable({
-    setEditingRecord
+    setEditingRecord,
+    refreshKey
 }) {
 
     const [records, setRecords] = useState([])
@@ -55,7 +56,7 @@ function ReportTable({
 
     useEffect(() => {
         loadRecords()
-    }, [])
+    }, [refreshKey])
 
     return (
         <div>

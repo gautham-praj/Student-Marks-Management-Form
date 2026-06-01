@@ -3,7 +3,9 @@ import { useState, useEffect } from "react"
 
 function StudentForm({
     editingRecord,
-    setEditingRecord
+    setEditingRecord,
+    refreshKey,
+    setRefreshKey
 }) {
     const [formData, setFormData] = useState({
         id: null,
@@ -67,6 +69,16 @@ function StudentForm({
                 alert(
                     "Record updated successfully"
                 )
+                setRefreshKey(refreshKey + 1)
+                setFormData({
+                    id: null,
+                    student_name: "",
+                    dob: "",
+                    semester: "",
+                    subject: "",
+                    marks: "",
+                    out_of_marks: ""
+                })
 
                 setEditingRecord(null)
 
@@ -130,6 +142,16 @@ function StudentForm({
                 alert(
                     "Student mark saved successfully"
                 )
+                setRefreshKey(refreshKey + 1)
+                setFormData({
+                    id: null,
+                    student_name: "",
+                    dob: "",
+                    semester: "",
+                    subject: "",
+                    marks: "",
+                    out_of_marks: ""
+                })
             }
 
         } catch (error) {

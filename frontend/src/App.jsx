@@ -8,6 +8,9 @@ function App() {
     const [editingRecord, setEditingRecord] =
         useState(null)
 
+    const [refreshKey, setRefreshKey] =
+        useState(0)
+
     return (
         <>
             <h1>
@@ -17,12 +20,15 @@ function App() {
             <StudentForm
                 editingRecord={editingRecord}
                 setEditingRecord={setEditingRecord}
+                refreshKey={refreshKey}
+                setRefreshKey={setRefreshKey}
             />
 
             <hr />
 
             <ReportTable
                 setEditingRecord={setEditingRecord}
+                refreshKey={refreshKey}
             />
         </>
     )
