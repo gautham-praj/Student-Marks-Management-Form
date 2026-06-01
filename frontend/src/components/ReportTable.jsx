@@ -8,6 +8,12 @@ function ReportTable({
 
     const [records, setRecords] = useState([])
 
+    const [studentNameFilter, setStudentNameFilter] =
+        useState("")
+
+    const [semesterFilter, setSemesterFilter] =
+        useState("")
+
     const loadRecords = async () => {
 
         try {
@@ -58,9 +64,76 @@ function ReportTable({
         loadRecords()
     }, [refreshKey])
 
+    const filteredRecords =
+        records.filter((record) => {
+
+            const studentMatch =
+                record.student_name
+                    .toLowerCase()
+                    .includes(
+                        studentNameFilter
+                            .toLowerCase()
+                    )
+
+            const semesterMatch =
+                semesterFilter === ""
+                ||
+                record.semester ===
+                Number(
+                    semesterFilter
+                )
+
+            return (
+                studentMatch
+                &&
+                semesterMatch
+            )
+        })
+
     return (
         <div>
             <h2>Report</h2>
+
+            <div>
+
+                <input
+                    type="text"
+                    placeholder="Filter by student name"
+                    value={studentNameFilter}
+                    onChange={(event) =>
+                        setStudentNameFilter(
+                            event.target.value
+                        )
+                    }
+                />
+
+                <input
+                    type="number"
+                    placeholder="Filter by semester"
+                    value={semesterFilter}
+                    onChange={(event) =>
+                        setSemesterFilter(
+                            event.target.value
+                        )
+                    }
+                />
+
+            </div>
+
+            <h3>
+                Grand Total:
+                {
+                    filteredRecords.reduce(
+                        (
+                            total,
+                            record
+                        ) =>
+                            total +
+                            record.marks,
+                        0
+                    )
+                }
+            </h3>
 
             <table border="1">
                 <thead>
@@ -80,7 +153,7 @@ function ReportTable({
 
                 <tbody>
 
-                    {records.map((record) => (
+                    {filteredRecords.map((record) => (
 
                         <tr key={record.id}>
 
