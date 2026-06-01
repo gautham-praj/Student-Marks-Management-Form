@@ -3,9 +3,12 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.schemas.student_mark import StudentMarkCreate
+from app.schemas.student_mark_update import StudentMarkUpdate
 from app.services.student_mark_service import (
     create_student_mark,
-    get_student_marks_report
+    get_student_marks_report,
+    update_student_mark,
+    delete_student_mark
 )
 
 from app.database.dependencies import get_db
@@ -13,7 +16,9 @@ from app.database.dependencies import get_db
 from app.schemas.report import StudentMarkReportResponse
 
 from app.exceptions.student_mark import (
-    StudentNotFoundError, DuplicateSubjectError
+    StudentNotFoundError,
+    DuplicateSubjectError,
+    StudentMarkNotFoundError
 )
 
 router = APIRouter(
@@ -75,3 +80,50 @@ def get_report(
         sort_by=sort_by,
         order=order
     )
+
+@router.put("/{mark_id}")
+def update_mark(
+    mark_id: int,
+    payload: StudentMarkUpdate,
+    db: Session = Depends(get_db)
+):
+    try:
+        updated_mark = update_student_mark(
+            db=db,
+            mark_id=mark_id,
+            payload=payload
+        )
+
+        return {
+            "id": updated_mark.id,
+            "message": "Student mark updated successfully"
+        }
+
+    except StudentMarkNotFoundError:
+        raise HTTPException(
+            status_code=404,
+            detail="Student mark not found"
+        )
+
+    except DuplicateSubjectError:
+        raise HTTPException(
+            status_code=400,
+            detail="Subject already exists for this semester"
+        )
+    
+@router.delete("/{mark_id}")
+def delete_mark(
+    mark_id: int,
+    db: Session = Depends(get_db)
+):
+    try:
+        return delete_student_mark(
+            db=db,
+            mark_id=mark_id
+        )
+
+    except StudentMarkNotFoundError:
+        raise HTTPException(
+            status_code=404,
+            detail="Student mark not found"
+        )

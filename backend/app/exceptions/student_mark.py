@@ -4,3 +4,6 @@ class StudentNotFoundError(Exception):
 
 class DuplicateSubjectError(Exception):
     pass
+
+class StudentMarkNotFoundError(Exception):
+    pass

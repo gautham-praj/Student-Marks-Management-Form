@@ -1,4 +1,5 @@
 from datetime import datetime
+
 from pydantic import BaseModel
 
 
@@ -17,6 +18,11 @@ class StudentMarkReportItem(BaseModel):
 
 class StudentMarkReportResponse(BaseModel):
     items: list[StudentMarkReportItem]
+
     total: int
     page: int
     page_size: int
+
+    grand_total_marks: int
+    grand_total_out_of_marks: int
+    overall_percentage: float
