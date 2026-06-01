@@ -6,6 +6,13 @@ from app.models.student import Student
 from app.schemas.student import StudentCreate
 from app.database.dependencies import get_db
 
+from app.schemas.student_response import (
+    StudentResponse
+)
+
+from app.services.student_service import (
+    get_students
+)
 
 router = APIRouter(
     prefix="/students",
@@ -32,3 +39,12 @@ def create_student(
         "id": student.id,
         "message": "Student created successfully"
     }
+
+@router.get(
+    "/",
+    response_model=list[StudentResponse]
+)
+def list_students(
+    db: Session = Depends(get_db)
+):
+    return get_students(db)
