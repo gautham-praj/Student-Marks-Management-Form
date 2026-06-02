@@ -29,6 +29,20 @@ function ReportTable({
     const [sortOrder, setSortOrder] =
         useState("asc")
 
+    const [page, setPage] =
+        useState(1)
+
+    const [totalPages, setTotalPages] =
+        useState(1)
+    
+    const [grandTotalMarks,
+        setGrandTotalMarks] =
+        useState(0)
+
+    const [overallPercentage,
+        setOverallPercentage] =
+        useState(0)
+
     const loadRecords = async () => {
 
         try {
@@ -37,14 +51,50 @@ function ReportTable({
                 "/student-marks",
                 {
                     params: {
-                        sort_by: sortBy || undefined,
-                        order: sortOrder
+
+                        page: page,
+
+                        page_size: 10,
+
+                        student_name:
+                            studentNameFilter || undefined,
+
+                        semester:
+                            semesterFilter || undefined,
+
+                        subject:
+                            subjectFilter || undefined,
+
+                        status:
+                            statusFilter || undefined,
+
+                        sort_by:
+                            sortBy || undefined,
+
+                        order:
+                            sortOrder
                     }
                 }
             )
 
             setRecords(
                 response.data.items
+            )
+
+            setGrandTotalMarks(
+                response.data.grand_total_marks
+            )
+
+            setOverallPercentage(
+                response.data.overall_percentage
+            )
+
+            setTotalPages(
+                Math.ceil(
+                    response.data.total
+                    /
+                    response.data.page_size
+                )
             )
 
         } catch (error) {
@@ -94,6 +144,8 @@ function ReportTable({
 
     const handleSort = (column) => {
 
+        setPage(1)
+
         if (sortBy === column) {
 
             setSortOrder(
@@ -114,51 +166,19 @@ function ReportTable({
         loadRecords()
     }, [
         refreshKey,
+
+        page,
+
         sortBy,
-        sortOrder
+        sortOrder,
+
+        studentNameFilter,
+        semesterFilter,
+        subjectFilter,
+        statusFilter
     ])
 
-    const filteredRecords =
-        records.filter((record) => {
-
-            const studentMatch =
-                record.student_name
-                    .toLowerCase()
-                    .includes(
-                        studentNameFilter
-                            .toLowerCase()
-                    )
-
-            const semesterMatch =
-                semesterFilter === ""
-                ||
-                record.semester ===
-                Number(
-                    semesterFilter
-                )
-
-            const subjectMatch =
-                subjectFilter === ""
-                ||
-                record.subject ===
-                subjectFilter
-
-            const statusMatch =
-                statusFilter === ""
-                ||
-                record.status ===
-                statusFilter
-
-            return (
-                studentMatch
-                &&
-                semesterMatch
-                &&
-                subjectMatch
-                &&
-                statusMatch
-            )
-        })
+    
 
     return (
         <div>
@@ -193,11 +213,13 @@ function ReportTable({
                                 value={
                                     studentNameFilter
                                 }
-                                onChange={(event) =>
+                                onChange={(event) => {
                                     setStudentNameFilter(
                                         event.target.value
                                     )
-                                }
+
+                                    setPage(1)
+                                }}
                             />
                         </div>
 
@@ -210,11 +232,13 @@ function ReportTable({
                                 value={
                                     semesterFilter
                                 }
-                                onChange={(event) =>
+                                onChange={(event) => {
                                     setSemesterFilter(
                                         event.target.value
                                     )
-                                }
+
+                                    setPage(1)
+                                }}
                             >
                                 <option value="">
                                     All
@@ -249,11 +273,12 @@ function ReportTable({
                                 value={
                                     subjectFilter
                                 }
-                                onChange={(event) =>
+                                onChange={(event) => {
                                     setSubjectFilter(
                                         event.target.value
                                     )
-                                }
+                                    setPage(1)
+                                }}
                             >
                                 <option value="">
                                     All
@@ -286,11 +311,12 @@ function ReportTable({
                                 value={
                                     statusFilter
                                 }
-                                onChange={(event) =>
+                                onChange={(event) => {
                                     setStatusFilter(
                                         event.target.value
                                     )
-                                }
+                                    setPage(1)
+                                }}
                             >
                                 <option value="">
                                     All
@@ -312,18 +338,13 @@ function ReportTable({
 
             <h3>
                 Grand Total:
-                {
-                    filteredRecords.reduce(
-                        (
-                            total,
-                            record
-                        ) =>
-                            total +
-                            record.marks,
-                        0
-                    )
-                }
+                {grandTotalMarks}
             </h3>
+
+            <p>
+                Overall Percentage:
+                {overallPercentage}%
+            </p>
 
             <table border="1">
                 <thead>
@@ -414,7 +435,7 @@ function ReportTable({
 
                 <tbody>
 
-                    {filteredRecords.map((record) => (
+                    {records.map((record) => (
 
                         <tr key={record.id}>
 
@@ -479,6 +500,38 @@ function ReportTable({
 
                 </tbody>
             </table>
+            
+            <div>
+
+            <button
+                disabled={page === 1}
+                onClick={() =>
+                    setPage(
+                        page - 1
+                    )
+                }
+            >
+                Previous
+            </button>
+
+            <span>
+                Page {page} of {totalPages}
+            </span>
+
+            <button
+                disabled={
+                    page === totalPages
+                }
+                onClick={() =>
+                    setPage(
+                        page + 1
+                    )
+                }
+            >
+                Next
+            </button>
+
+        </div>
 
         </div>
     )
