@@ -127,7 +127,7 @@ def get_student_marks_report(
         "out_of_marks": StudentMark.out_of_marks,
         "percentage": StudentMark.percentage,
         "status": StudentMark.status,
-        "created_at": StudentMark.created_at
+        "dob": Student.dob
     }
 
     if sort_by:
@@ -145,8 +145,10 @@ def get_student_marks_report(
 
     total = query.count()
 
+    totals_query = query.order_by(None)
+
     total_marks = (
-        query.with_entities(
+        totals_query.with_entities(
             func.sum(StudentMark.marks)
         )
         .scalar()
@@ -154,7 +156,7 @@ def get_student_marks_report(
     )
 
     total_out_of_marks = (
-        query.with_entities(
+        totals_query.with_entities(
             func.sum(StudentMark.out_of_marks)
         )
         .scalar()
@@ -184,7 +186,7 @@ def get_student_marks_report(
                 "id": mark.id,
                 "student_id": student.id,
                 "student_name": student.student_name,
-                "created_at": mark.created_at,
+                "dob": student.dob,
                 "semester": mark.semester,
                 "subject": mark.subject,
                 "marks": mark.marks,

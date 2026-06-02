@@ -8,18 +8,39 @@ function ReportTable({
 
     const [records, setRecords] = useState([])
 
+    const [showFilters, setShowFilters] =
+        useState(false)
+
     const [studentNameFilter, setStudentNameFilter] =
         useState("")
 
     const [semesterFilter, setSemesterFilter] =
         useState("")
 
+    const [subjectFilter, setSubjectFilter] =
+        useState("")
+
+    const [statusFilter, setStatusFilter] =
+        useState("")
+
+    const [sortBy, setSortBy] =
+        useState("")
+
+    const [sortOrder, setSortOrder] =
+        useState("asc")
+
     const loadRecords = async () => {
 
         try {
 
             const response = await api.get(
-                "/student-marks"
+                "/student-marks",
+                {
+                    params: {
+                        sort_by: sortBy || undefined,
+                        order: sortOrder
+                    }
+                }
             )
 
             setRecords(
@@ -60,9 +81,42 @@ function ReportTable({
         }
     }
 
+    const getSortIcon = (column) => {
+
+        if (sortBy !== column) {
+            return " ↕"
+        }
+
+        return sortOrder === "asc"
+            ? " ↑"
+            : " ↓"
+    }
+
+    const handleSort = (column) => {
+
+        if (sortBy === column) {
+
+            setSortOrder(
+                sortOrder === "asc"
+                    ? "desc"
+                    : "asc"
+            )
+
+        } else {
+
+            setSortBy(column)
+
+            setSortOrder("asc")
+        }
+    }
+
     useEffect(() => {
         loadRecords()
-    }, [refreshKey])
+    }, [
+        refreshKey,
+        sortBy,
+        sortOrder
+    ])
 
     const filteredRecords =
         records.filter((record) => {
@@ -83,10 +137,26 @@ function ReportTable({
                     semesterFilter
                 )
 
+            const subjectMatch =
+                subjectFilter === ""
+                ||
+                record.subject ===
+                subjectFilter
+
+            const statusMatch =
+                statusFilter === ""
+                ||
+                record.status ===
+                statusFilter
+
             return (
                 studentMatch
                 &&
                 semesterMatch
+                &&
+                subjectMatch
+                &&
+                statusMatch
             )
         })
 
@@ -94,31 +164,151 @@ function ReportTable({
         <div>
             <h2>Report</h2>
 
-            <div>
+            <button
+                onClick={() =>
+                    setShowFilters(
+                        !showFilters
+                    )
+                }
+            >
+                {
+                    showFilters
+                        ? "Hide Filters"
+                        : "Show Filters"
+                }
+            </button>
 
-                <input
-                    type="text"
-                    placeholder="Filter by student name"
-                    value={studentNameFilter}
-                    onChange={(event) =>
-                        setStudentNameFilter(
-                            event.target.value
-                        )
-                    }
-                />
+            {
+                showFilters && (
 
-                <input
-                    type="number"
-                    placeholder="Filter by semester"
-                    value={semesterFilter}
-                    onChange={(event) =>
-                        setSemesterFilter(
-                            event.target.value
-                        )
-                    }
-                />
+                    <div>
 
-            </div>
+                        <div>
+                            <label>
+                                Student Name
+                            </label>
+
+                            <input
+                                type="text"
+                                value={
+                                    studentNameFilter
+                                }
+                                onChange={(event) =>
+                                    setStudentNameFilter(
+                                        event.target.value
+                                    )
+                                }
+                            />
+                        </div>
+
+                        <div>
+                            <label>
+                                Semester
+                            </label>
+
+                            <select
+                                value={
+                                    semesterFilter
+                                }
+                                onChange={(event) =>
+                                    setSemesterFilter(
+                                        event.target.value
+                                    )
+                                }
+                            >
+                                <option value="">
+                                    All
+                                </option>
+
+                                {[1,2,3,4,5,6,7,8]
+                                    .map(
+                                        semester => (
+                                            <option
+                                                key={
+                                                    semester
+                                                }
+                                                value={
+                                                    semester
+                                                }
+                                            >
+                                                {
+                                                    semester
+                                                }
+                                            </option>
+                                        )
+                                    )}
+                            </select>
+                        </div>
+
+                        <div>
+                            <label>
+                                Subject
+                            </label>
+
+                            <select
+                                value={
+                                    subjectFilter
+                                }
+                                onChange={(event) =>
+                                    setSubjectFilter(
+                                        event.target.value
+                                    )
+                                }
+                            >
+                                <option value="">
+                                    All
+                                </option>
+
+                                <option value="Physics">
+                                    Physics
+                                </option>
+
+                                <option value="Mathematics">
+                                    Mathematics
+                                </option>
+
+                                <option value="Chemistry">
+                                    Chemistry
+                                </option>
+
+                                <option value="English">
+                                    English
+                                </option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label>
+                                Status
+                            </label>
+
+                            <select
+                                value={
+                                    statusFilter
+                                }
+                                onChange={(event) =>
+                                    setStatusFilter(
+                                        event.target.value
+                                    )
+                                }
+                            >
+                                <option value="">
+                                    All
+                                </option>
+
+                                <option value="Pass">
+                                    Pass
+                                </option>
+
+                                <option value="Fail">
+                                    Fail
+                                </option>
+                            </select>
+                        </div>
+
+                    </div>
+                )
+            }            
 
             <h3>
                 Grand Total:
@@ -139,14 +329,85 @@ function ReportTable({
                 <thead>
                     <tr>
                         <th>Select</th>
-                        <th>Student Name</th>
-                        <th>DOB</th>
-                        <th>Semester</th>
-                        <th>Subject</th>
-                        <th>Marks</th>
-                        <th>Out Of Marks</th>
-                        <th>Percentage</th>
-                        <th>Status</th>
+                        <th
+                            onClick={() =>
+                                handleSort(
+                                    "student_name"
+                                )
+                            }
+                        >
+                            Student Name
+                            {getSortIcon("student_name")}
+                        </th>
+                        <th
+                            onClick={() =>
+                                handleSort("dob")
+                            }
+                        >
+                            DOB
+                            {getSortIcon("dob")}
+                        </th>
+                        <th
+                            onClick={() =>
+                                handleSort(
+                                    "semester"
+                                )
+                            }
+                        >
+                            Semester
+                            {getSortIcon("semester")}    
+                        </th>
+                        <th
+                            onClick={() =>
+                                handleSort(
+                                    "subject"
+                                )
+                            }
+                        >
+                            Subject
+                            {getSortIcon("subject")}
+                        </th>
+                        <th
+                            onClick={() =>
+                                handleSort(
+                                    "marks"
+                                )
+                            }
+                        >
+                            Marks
+                            {getSortIcon("marks")}
+                        </th>
+                        <th
+                            onClick={() =>
+                                handleSort(
+                                    "out_of_marks"
+                                )
+                            }
+                        >
+                            Out Of Marks
+                            {getSortIcon("out_of_marks")}
+                        </th>
+                        <th
+                            onClick={() =>
+                                handleSort(
+                                    "percentage"
+                                )
+                            }
+                        >
+                            Percentage
+                            {getSortIcon("percentage")}
+
+                        </th>
+                        <th
+                            onClick={() =>
+                                handleSort(
+                                    "status"
+                                )
+                            }
+                        >
+                            Status
+                            {getSortIcon("status")}
+                        </th>
                         <th>Actions</th>
                     </tr>
                 </thead>

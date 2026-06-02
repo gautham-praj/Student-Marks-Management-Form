@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date
 
 from pydantic import BaseModel
 
@@ -7,7 +7,7 @@ class StudentMarkReportItem(BaseModel):
     id: int
     student_id: int
     student_name: str
-    created_at: datetime
+    dob: date
     semester: int
     subject: str
     marks: int
