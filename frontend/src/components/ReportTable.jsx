@@ -8,6 +8,14 @@ function ReportTable({
 
     const [records, setRecords] = useState([])
 
+    const [selectedRecords,
+        setSelectedRecords] =
+        useState([])
+
+    const [movedRecords,
+        setMovedRecords] =
+        useState([])
+
     const [showFilters, setShowFilters] =
         useState(false)
 
@@ -129,6 +137,78 @@ function ReportTable({
                 "Failed to delete record"
             )
         }
+    }
+
+    const handleCheckboxChange = (
+        record
+    ) => {
+
+        if (
+            movedRecords.length > 0
+        ) {
+
+            const movedStatus =
+                movedRecords[0]
+                    .status
+
+            if (
+                movedStatus !==
+                record.status
+            ) {
+
+                alert(
+                    `Only ${movedStatus} students can be selected`
+                )
+
+                return
+            }
+        }
+
+        const alreadySelected =
+            selectedRecords.some(
+                (selected) =>
+                    selected.id ===
+                    record.id
+            )
+
+        if (alreadySelected) {
+
+            setSelectedRecords(
+                selectedRecords.filter(
+                    (selected) =>
+                        selected.id !==
+                        record.id
+                )
+            )
+
+            return
+        }
+
+        if (
+            selectedRecords.length > 0
+        ) {
+
+            const existingStatus =
+                selectedRecords[0]
+                    .status
+
+            if (
+                existingStatus !==
+                record.status
+            ) {
+
+                alert(
+                    "Cannot select Pass and Fail students together"
+                )
+
+                return
+            }
+        }
+
+        setSelectedRecords([
+            ...selectedRecords,
+            record
+        ])
     }
 
     const getSortIcon = (column) => {
@@ -346,6 +426,28 @@ function ReportTable({
                 {overallPercentage}%
             </p>
 
+            <button
+                onClick={() => {
+
+                    setMovedRecords([
+                        ...movedRecords,
+
+                        ...selectedRecords.filter(
+                            (record) =>
+                                !movedRecords.some(
+                                    (moved) =>
+                                        moved.id ===
+                                        record.id
+                                )
+                        )
+                    ])
+
+                    setSelectedRecords([])
+                }}
+            >
+                Move Selected
+            </button>
+
             <table border="1">
                 <thead>
                     <tr>
@@ -442,6 +544,31 @@ function ReportTable({
                             <td>
                                 <input
                                     type="checkbox"
+
+                                    checked={
+                                        selectedRecords.some(
+                                            (selected) =>
+                                                selected.id === record.id
+                                        )
+                                        ||
+                                        movedRecords.some(
+                                            (moved) =>
+                                                moved.id === record.id
+                                        )
+                                    }
+
+                                    disabled={
+                                        movedRecords.some(
+                                            (moved) =>
+                                                moved.id === record.id
+                                        )
+                                    }
+
+                                    onChange={() =>
+                                        handleCheckboxChange(
+                                            record
+                                        )
+                                    }
                                 />
                             </td>
 
@@ -532,6 +659,116 @@ function ReportTable({
             </button>
 
         </div>
+
+        <hr />
+
+        <button
+            onClick={() =>
+                setMovedRecords([])
+            }
+        >
+            Clear Moved Students
+        </button>
+
+            <h2>
+                Selected Students
+
+                {
+                    movedRecords.length > 0 &&
+                    ` (${movedRecords[0].status})`
+                }
+            </h2>
+
+            <table border="1">
+
+                <thead>
+                    <tr>
+
+                        <th>
+                            Student Name
+                        </th>
+
+                        <th>
+                            DOB
+                        </th>
+
+                        <th>
+                            Semester
+                        </th>
+
+                        <th>
+                            Subject
+                        </th>
+
+                        <th>
+                            Marks
+                        </th>
+
+                        <th>
+                            Out Of Marks
+                        </th>
+
+                        <th>
+                            Percentage
+                        </th>
+
+                        <th>
+                            Status
+                        </th>
+
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {
+                        movedRecords.map(
+                            (record) => (
+
+                               <tr
+                                    key={record.id}
+                                >
+
+                                    <td>
+                                        {record.student_name}
+                                    </td>
+
+                                    <td>
+                                        {record.dob}
+                                    </td>
+
+                                    <td>
+                                        {record.semester}
+                                    </td>
+
+                                    <td>
+                                        {record.subject}
+                                    </td>
+
+                                    <td>
+                                        {record.marks}
+                                    </td>
+
+                                    <td>
+                                        {record.out_of_marks}
+                                    </td>
+
+                                    <td>
+                                        {record.percentage}
+                                    </td>
+
+                                    <td>
+                                        {record.status}
+                                    </td>
+
+                                </tr>
+                            )
+                        )
+                    }
+
+                </tbody>
+
+            </table>
 
         </div>
     )
