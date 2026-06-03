@@ -165,10 +165,10 @@ function StudentForm({
     }
 
     return (
-        <div>
-            <h2>Add Student Marks</h2>
+        <div className="card">
+            <h2 className="student-form-title">Add Student Marks</h2>
 
-            <form onSubmit={handleSubmit}>
+            <form className="student-form" onSubmit={handleSubmit}>
                 <div>
                     <label>Student Name</label>
                     <input
@@ -244,13 +244,15 @@ function StudentForm({
                     />
                 </div>
 
-                <button type="submit">
-                    {
-                        editingRecord
-                            ? "Update"
-                            : "Save"
-                    }
-                </button>
+                <div className="form-actions student-form-actions">
+                    <button type="submit">
+                        {
+                            editingRecord
+                                ? "Update"
+                                : "Save"
+                        }
+                    </button>
+                </div>
             </form>
         </div>
     )

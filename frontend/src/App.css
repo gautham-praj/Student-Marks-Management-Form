@@ -1,184 +1,557 @@
-.counter {
-  font-size: 16px;
-  padding: 5px 10px;
-  border-radius: 5px;
-  color: var(--accent);
-  background: var(--accent-bg);
-  border: 2px solid transparent;
-  transition: border-color 0.3s;
-  margin-bottom: 24px;
-
-  &:hover {
-    border-color: var(--accent-border);
-  }
-  &:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
+body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: #f8f7f2;
+    background-image:
+        radial-gradient(circle at 1px 1px, rgba(31, 41, 55, 0.16) 1px, transparent 0),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(248, 247, 242, 0.94) 100%);
+    background-size: 22px 22px, 100% 100%;
+    background-attachment: fixed;
+    font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    color: #111827;
 }
 
-.hero {
-  position: relative;
+#root {
+    width: 100%;
+    min-height: 100vh;
+    margin: 0;
+    box-sizing: border-box;
+}
 
-  .base,
-  .framework,
-  .vite {
-    inset-inline: 0;
+.container {
+    width: min(1360px, calc(100% - 24px));
     margin: 0 auto;
-  }
-
-  .base {
-    width: 170px;
-    position: relative;
-    z-index: 0;
-  }
-
-  .framework,
-  .vite {
-    position: absolute;
-  }
-
-  .framework {
-    z-index: 1;
-    top: 34px;
-    height: 28px;
-    transform: perspective(2000px) rotateZ(300deg) rotateX(44deg) rotateY(39deg)
-      scale(1.4);
-  }
-
-  .vite {
-    z-index: 0;
-    top: 107px;
-    height: 26px;
-    width: auto;
-    transform: perspective(2000px) rotateZ(300deg) rotateX(40deg) rotateY(39deg)
-      scale(0.8);
-  }
-}
-
-#center {
-  display: flex;
-  flex-direction: column;
-  gap: 25px;
-  place-content: center;
-  place-items: center;
-  flex-grow: 1;
-
-  @media (max-width: 1024px) {
-    padding: 32px 20px 24px;
-    gap: 18px;
-  }
-}
-
-#next-steps {
-  display: flex;
-  border-top: 1px solid var(--border);
-  text-align: left;
-
-  & > div {
-    flex: 1 1 0;
-    padding: 32px;
-    @media (max-width: 1024px) {
-      padding: 24px 20px;
-    }
-  }
-
-  .icon {
-    margin-bottom: 16px;
-    width: 22px;
-    height: 22px;
-  }
-
-  @media (max-width: 1024px) {
-    flex-direction: column;
-    text-align: center;
-  }
-}
-
-#docs {
-  border-right: 1px solid var(--border);
-
-  @media (max-width: 1024px) {
-    border-right: none;
-    border-bottom: 1px solid var(--border);
-  }
-}
-
-#next-steps ul {
-  list-style: none;
-  padding: 0;
-  display: flex;
-  gap: 8px;
-  margin: 32px 0 0;
-
-  .logo {
-    height: 18px;
-  }
-
-  a {
-    color: var(--text-h);
-    font-size: 16px;
-    border-radius: 6px;
-    background: var(--social-bg);
+    padding: 24px 0 36px;
     display: flex;
-    padding: 6px 12px;
+    flex-direction: column;
+    gap: 22px;
+}
+
+h1 {
+    text-align: center;
+    color: #0f172a;
+    margin: 8px 0 20px;
+    font-size: clamp(2rem, 3vw, 3rem);
+    font-weight: 900;
+    letter-spacing: -1.2px;
+    line-height: 1.05;
+    text-transform: uppercase;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.page-title-card {
+    text-align: center;
+    padding: 22px 24px 26px;
+    margin-bottom: 6px;
+}
+
+.page-title-card h1 {
+    background: none;
+    -webkit-background-clip: initial;
+    background-clip: initial;
+    color: #000000;
+    margin: 0;
+    text-shadow: none;
+}
+
+form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 16px;
+    align-items: end;
+    justify-items: stretch;
+    text-align: left;
+    margin-top: 10px;
+}
+
+.student-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 760px;
+    margin: 0 auto;
+}
+
+form > div {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    text-align: left;
+}
+
+label {
+    font-weight: 700;
+    margin: 0;
+    color: #374151;
+    font-size: 0.92rem;
+    letter-spacing: 0.02em;
+}
+
+input,
+select,
+textarea {
+    padding: 11px 12px;
+    border: 1px solid rgba(17, 24, 39, 0.14);
+    border-radius: 8px;
+    background: #ffffff;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.6), 0 1px 2px rgba(16,24,40,0.03);
+    color: #111827;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    outline: none;
+    border-color: #111827;
+    box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.08);
+}
+
+button {
+    background: #111111;
+    color: #ffffff;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: transform .08s ease, box-shadow .12s ease, background .12s ease, opacity .12s ease;
+    font-weight: 700;
+}
+
+button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 22px rgba(17,17,17,0.15);
+    background: #000000;
+}
+
+button:disabled {
+    background: #9ca3af;
+    cursor: not-allowed;
+    opacity: 0.9;
+}
+
+/* small buttons (table actions) */
+table button {
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+}
+
+button + button { margin-left: 8px }
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 16px;
+    background: transparent;
+    overflow: hidden;
+    border-radius: 12px;
+}
+
+thead th {
+    position: sticky;
+    top: 0;
+    background: #111111;
+    color: #fff;
+    text-align: left;
+    padding: 12px 14px;
+    font-weight: 600;
+}
+
+tbody td {
+    padding: 12px 14px;
+    border-bottom: 1px solid rgba(15,20,30,0.04);
+    vertical-align: middle;
+}
+
+.data-table td { text-align: left }
+
+.data-table th,
+.data-table td {
+    text-align: left;
+}
+
+tbody tr:nth-child(even) {
+    background: rgba(37,99,235,0.03);
+}
+
+tbody tr:hover { background: rgba(15,20,30,0.03) }
+
+.data-table td:last-child,
+.data-table th:last-child {
+    text-align: center;
+}
+
+.data-table td:last-child {
+    white-space: nowrap;
+}
+
+.data-table td:last-child button {
+    margin: 0 4px;
+}
+
+.action-buttons {
+    display: flex;
+    justify-content: center;
     align-items: center;
     gap: 8px;
-    text-decoration: none;
-    transition: box-shadow 0.3s;
-
-    &:hover {
-      box-shadow: var(--shadow);
-    }
-    .button-icon {
-      height: 18px;
-      width: 18px;
-    }
-  }
-
-  @media (max-width: 1024px) {
-    margin-top: 20px;
     flex-wrap: wrap;
+}
+
+.card { /* used by components */
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 22px;
+    box-shadow: 0 12px 30px rgba(15,20,30,0.06);
+    border: 1px solid rgba(17,24,39,0.06);
+}
+
+.card h2,
+.card h3,
+.card p {
+    text-align: left;
+    margin-left: 0;
+}
+
+.card h2 {
+    margin-top: 0;
+    margin-bottom: 16px;
+    color: #111111;
+    font-size: 1.4rem;
+}
+
+.card h3,
+.card p {
+    margin-top: 0;
+    margin-bottom: 10px;
+    color: #374151;
+    font-weight: 700;
+}
+
+.card p strong,
+.card h3 strong {
+    color: #111111;
+}
+
+.pass,
+.fail {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.pass { color: #065f46; background: rgba(16,185,129,0.08) }
+.fail { color: #b91c1c !important; background: rgba(239,68,68,0.16) !important }
+
+.selected-table .fail {
+    color: #b91c1c !important;
+    background: rgba(239,68,68,0.16) !important;
+}
+
+.selected-table td {
+    text-align: left;
+}
+
+.selected-table td:last-child {
+    vertical-align: middle;
+}
+
+.selected-table td td {
+    padding: 0;
+}
+
+.card form {
+    padding-left: 4px;
+    padding-right: 4px;
+}
+
+.card form > div {
+    min-width: 0;
+}
+
+.card .student-form-title {
+    font-weight: 900;
+    color: #111111;
+    text-align: center;
+    display: block;
+    width: 100%;
+    font-size: 1.8rem;
+    margin-bottom: 30px;
+}
+
+.form-actions {
+    display: flex;
     justify-content: center;
-
-    li {
-      flex: 1 1 calc(50% - 8px);
-    }
-
-    a {
-      width: 100%;
-      justify-content: center;
-      box-sizing: border-box;
-    }
-  }
+    margin-top: 14px;
+    grid-column: 1 / -1;
 }
 
-#spacer {
-  height: 88px;
-  border-top: 1px solid var(--border);
-  @media (max-width: 1024px) {
-    height: 48px;
-  }
+.form-actions button {
+    min-width: 160px;
 }
 
-.ticks {
-  position: relative;
-  width: 100%;
+.student-form-actions {
+    margin-top: 12px;
+    padding-top: 4px;
+}
 
-  &::before,
-  &::after {
-    content: '';
-    position: absolute;
-    top: -4.5px;
-    border: 5px solid transparent;
-  }
+.card form + button,
+.card > button,
+.card .toolbar button {
+    margin-top: 12px;
+}
 
-  &::before {
-    left: 0;
-    border-left-color: var(--border);
-  }
-  &::after {
-    right: 0;
-    border-right-color: var(--border);
-  }
+.filters-card {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    justify-items: stretch;
+    align-items: start;
+    text-align: left;
+}
+
+.filters-card > div {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+}
+
+.filters-card input,
+.filters-card select {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.report-card {
+    text-align: left;
+}
+
+.report-card > button {
+    margin-top: 0;
+}
+
+.summary-button {
+    display: block;
+    margin: 6px auto 0;
+}
+
+.report-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: center;
+    text-align: center;
+    margin: 0 0 18px;
+}
+
+.report-summary h3,
+.report-summary p {
+    margin: 0;
+    display: block;
+}
+
+.report-summary h3 {
+    color: #111111;
+    font-size: 1.15rem;
+}
+
+.report-summary p {
+    color: #374151;
+    font-size: 1rem;
+}
+
+.report-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    text-align: left;
+    margin-top: 14px;
+}
+
+.report-actions button {
+    margin-left: 0;
+}
+
+.card table + div,
+.card table + hr {
+    margin-top: 16px;
+}
+
+.card > div:last-child {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    text-align: left;
+}
+
+.card > div:last-child span {
+    color: #374151;
+    font-weight: 700;
+}
+
+.card hr {
+    border: 0;
+    border-top: 1px solid rgba(17,24,39,0.08);
+}
+
+.report-card > h2,
+.report-card > h3,
+.report-card > p {
+    text-align: left;
+}
+
+.report-card > h2 {
+    text-align: center;
+    font-weight: 900;
+    font-size: 2rem;
+    margin-bottom: 30px;
+}
+
+.selected-table-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 18px;
+}
+
+.selected-table-wrap h2 {
+    font-weight: 900;
+    text-align: center;
+    margin: 0 0 6px;
+    color: #111111;
+    font-size: 1.9rem;
+}
+
+.selected-table-actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.selected-table-actions button {
+    min-width: 160px;
+}
+
+.table-scroll {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+}
+
+.table-scroll table {
+    min-width: 980px;
+}
+
+.selected-table .table-scroll table {
+    min-width: 900px;
+}
+
+.report-card {
+    padding-left: 18px;
+    padding-right: 18px;
+}
+
+.report-card table {
+    width: 100%;
+}
+
+.data-table th:nth-child(3),
+.data-table td:nth-child(3) {
+    min-width: 155px;
+    white-space: nowrap;
+}
+
+.selected-table th:nth-child(2),
+.selected-table td:nth-child(2) {
+    min-width: 155px;
+    white-space: nowrap;
+}
+
+.data-table th:nth-child(2),
+.data-table td:nth-child(2) {
+    min-width: 170px;
+}
+
+.data-table th:nth-child(10),
+.data-table td:nth-child(10) {
+    min-width: 140px;
+}
+
+.pagination-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    text-align: center;
+}
+
+.pagination-wrap span {
+    font-weight: 700;
+    color: #111827;
+}
+
+.move-selected-wrap {
+    display: flex;
+    justify-content: center;
+    margin: 14px 0 6px;
+}
+
+/* responsive tweaks */
+@media (max-width: 720px) {
+    .container { width: calc(100% - 12px); padding: 12px 0 24px; gap: 16px }
+    .card { padding: 18px }
+    form,
+    .student-form,
+    .filters-card { grid-template-columns: 1fr }
+    .student-form { max-width: 100% }
+    .card h2 { font-size: 1.2rem }
+    .report-card > h2 { font-size: 1.55rem; margin-bottom: 20px }
+    .report-summary { gap: 6px; margin-bottom: 16px }
+    .report-actions,
+    .pagination-wrap,
+    .selected-table-actions,
+    .move-selected-wrap,
+    .action-buttons,
+    .form-actions {
+        justify-content: center;
+    }
+    .data-table td:last-child { white-space: normal }
+    .data-table td:last-child button,
+    .action-buttons button,
+    .selected-table-actions button,
+    .form-actions button {
+        width: 100%;
+        min-width: 0;
+        margin: 0;
+    }
+    .action-buttons {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .pagination-wrap button,
+    .move-selected-wrap button,
+    .selected-table-actions button,
+    .report-actions button,
+    .form-actions button {
+        width: auto;
+    }
+    thead th { font-size: 13px }
+    tbody td { font-size: 14px; padding: 10px }
+    .selected-table-actions button { min-width: 140px }
+    .table-scroll table { min-width: 860px }
+    .data-table th:nth-child(3),
+    .data-table td:nth-child(3),
+    .selected-table th:nth-child(2),
+    .selected-table td:nth-child(2) {
+        min-width: 140px;
+    }
 }

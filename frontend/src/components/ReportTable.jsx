@@ -532,10 +532,21 @@ function ReportTable({
     
 
     return (
-        <div>
+        <div className="card report-card">
             <h2>Report</h2>
 
+            <div className="report-summary">
+                <h3>
+                    Grand Total: {grandTotalMarks}
+                </h3>
+
+                <p>
+                    Overall Percentage: {overallPercentage}%
+                </p>
+            </div>
+
             <button
+                className="summary-button"
                 onClick={() =>
                     setShowFilters(
                         !showFilters
@@ -552,7 +563,7 @@ function ReportTable({
             {
                 showFilters && (
 
-                    <div>
+                    <div className="card filters-card">
 
                         <div>
                             <label>
@@ -687,39 +698,8 @@ function ReportTable({
                 )
             }            
 
-            <h3>
-                Grand Total:
-                {grandTotalMarks}
-            </h3>
-
-            <p>
-                Overall Percentage:
-                {overallPercentage}%
-            </p>
-
-            <button
-                onClick={() => {
-
-                    setMovedRecords([
-                        ...movedRecords,
-
-                        ...selectedRecords.filter(
-                            (record) =>
-                                !movedRecords.some(
-                                    (moved) =>
-                                        moved.id ===
-                                        record.id
-                                )
-                        )
-                    ])
-
-                    setSelectedRecords([])
-                }}
-            >
-                Move Selected
-            </button>
-
-            <table border="1">
+            <div className="table-scroll">
+            <table className="data-table">
                 <thead>
                     <tr>
                         <th>Select</th>
@@ -738,7 +718,7 @@ function ReportTable({
                                 handleSort("dob")
                             }
                         >
-                            DOB
+                            Date of Birth
                             {getSortIcon("dob")}
                         </th>
                         <th
@@ -872,10 +852,19 @@ function ReportTable({
                             </td>
 
                             <td>
-                                {record.status}
+                                <span
+                                    className={
+                                        record.status === "Pass"
+                                            ? "pass"
+                                            : "fail"
+                                    }
+                                >
+                                    {record.status}
+                                </span>
                             </td>
 
                             <td>
+                                <div className="action-buttons">
                                 <button
                                     onClick={() =>
                                         setEditingRecord(record)
@@ -890,6 +879,7 @@ function ReportTable({
                                 >
                                     Delete
                                 </button>
+                                </div>
                             </td>
 
                         </tr>
@@ -898,8 +888,33 @@ function ReportTable({
 
                 </tbody>
             </table>
+            </div>
             
-            <div>
+            <div className="move-selected-wrap">
+                <button
+                    onClick={() => {
+
+                        setMovedRecords([
+                            ...movedRecords,
+
+                            ...selectedRecords.filter(
+                                (record) =>
+                                    !movedRecords.some(
+                                        (moved) =>
+                                            moved.id ===
+                                            record.id
+                                    )
+                            )
+                        ])
+
+                        setSelectedRecords([])
+                    }}
+                >
+                    Move Selected
+                </button>
+            </div>
+
+            <div className="pagination-wrap">
 
             <button
                 disabled={page === 1}
@@ -933,30 +948,18 @@ function ReportTable({
 
         <hr />
 
-        <button
-            onClick={() =>
-                setMovedRecords([])
-            }
-        >
-            Clear Moved Students
-        </button>
+            <div className="selected-table-wrap">
+                <h2>
+                    Selected Students
 
-        <button
-            onClick={generatePdf}
-        >
-            Generate PDF
-        </button>
+                    {
+                        movedRecords.length > 0 &&
+                        ` (${movedRecords[0].status})`
+                    }
+                </h2>
 
-            <h2>
-                Selected Students
-
-                {
-                    movedRecords.length > 0 &&
-                    ` (${movedRecords[0].status})`
-                }
-            </h2>
-
-            <table border="1">
+                <div className="table-scroll">
+                <table className="data-table selected-table">
 
                 <thead>
                     <tr>
@@ -966,7 +969,7 @@ function ReportTable({
                         </th>
 
                         <th>
-                            DOB
+                            Date of Birth
                         </th>
 
                         <th>
@@ -1035,7 +1038,15 @@ function ReportTable({
                                     </td>
 
                                     <td>
-                                        {record.status}
+                                        <span
+                                            className={
+                                                record.status === "Pass"
+                                                    ? "pass"
+                                                    : "fail"
+                                            }
+                                        >
+                                            {record.status}
+                                        </span>
                                     </td>
 
                                 </tr>
@@ -1045,7 +1056,25 @@ function ReportTable({
 
                 </tbody>
 
-            </table>
+                </table>
+                </div>
+
+                <div className="selected-table-actions">
+                    <button
+                        onClick={() =>
+                            setMovedRecords([])
+                        }
+                    >
+                        Clear Moved Students
+                    </button>
+
+                    <button
+                        onClick={generatePdf}
+                    >
+                        Generate PDF
+                    </button>
+                </div>
+            </div>
 
         </div>
     )

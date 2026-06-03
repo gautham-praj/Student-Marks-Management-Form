@@ -1,5 +1,6 @@
 import { useState } from "react"
 
+import './App.css'
 import StudentForm from "./components/StudentForm"
 import ReportTable from "./components/ReportTable"
 
@@ -12,10 +13,12 @@ function App() {
         useState(0)
 
     return (
-        <>
-            <h1>
-                Student Marks Management System
-            </h1>
+        <div className="container">
+            <div className="card page-title-card">
+                <h1>
+                    Student Marks Management System
+                </h1>
+            </div>
 
             <StudentForm
                 editingRecord={editingRecord}
@@ -30,7 +33,7 @@ function App() {
                 setEditingRecord={setEditingRecord}
                 refreshKey={refreshKey}
             />
-        </>
+        </div>
     )
 }
 
