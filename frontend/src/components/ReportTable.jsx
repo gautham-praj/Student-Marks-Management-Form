@@ -1,3 +1,6 @@
+import jsPDF from "jspdf"
+import autoTable from "jspdf-autotable"
+
 import { useEffect, useState } from "react"
 import api from "../services/api"
 
@@ -209,6 +212,274 @@ function ReportTable({
             ...selectedRecords,
             record
         ])
+    }
+
+    const generatePdf = () => {
+
+        if (movedRecords.length === 0) {
+
+            alert(
+                "Please move students before generating PDF"
+            )
+
+            return
+        }
+
+        const doc = new jsPDF()
+
+        const statusType =
+            movedRecords[0].status
+
+        const today =
+            new Date()
+                .toLocaleDateString()
+
+        const totalMarks =
+            movedRecords.reduce(
+                (total, record) =>
+                    total + record.marks,
+                0
+            )
+
+        const totalOutOfMarks =
+            movedRecords.reduce(
+                (total, record) =>
+                    total +
+                    record.out_of_marks,
+                0
+            )
+
+        const overallPercentage =
+            totalOutOfMarks > 0
+                ? (
+                    totalMarks
+                    /
+                    totalOutOfMarks
+                ) * 100
+                : 0
+
+        // Title
+
+        doc.setFont(
+            "helvetica",
+            "bold"
+        )
+
+        doc.setFontSize(18)
+
+        doc.text(
+            "STUDENT MARKS REPORT",
+            105,
+            20,
+            {
+                align: "center"
+            }
+        )
+
+        // Line below title
+
+        doc.line(
+            14,
+            28,
+            196,
+            28
+        )
+
+        // Summary Section
+
+        doc.setFontSize(12)
+
+        let y = 40
+
+        doc.setFont(
+            "helvetica",
+            "bold"
+        )
+
+        doc.text(
+            "Status Category:",
+            14,
+            y
+        )
+
+        doc.setFont(
+            "helvetica",
+            "normal"
+        )
+
+        doc.text(
+            `${statusType}`,
+            60,
+            y
+        )
+
+        y += 10
+
+        doc.setFont(
+            "helvetica",
+            "bold"
+        )
+
+        doc.text(
+            "Generated On:",
+            14,
+            y
+        )
+
+        doc.setFont(
+            "helvetica",
+            "normal"
+        )
+
+        doc.text(
+            `${today}`,
+            60,
+            y
+        )
+
+        y += 10
+
+        doc.setFont(
+            "helvetica",
+            "bold"
+        )
+
+        doc.text(
+            "Student Count:",
+            14,
+            y
+        )
+
+        doc.setFont(
+            "helvetica",
+            "normal"
+        )
+
+        doc.text(
+            `${movedRecords.length}`,
+            60,
+            y
+        )
+
+        y += 10
+
+        doc.setFont(
+            "helvetica",
+            "bold"
+        )
+
+        doc.text(
+            "Grand Total Marks:",
+            14,
+            y
+        )
+
+        doc.setFont(
+            "helvetica",
+            "normal"
+        )
+
+        doc.text(
+            `${totalMarks}`,
+            60,
+            y
+        )
+
+        y += 10
+
+        doc.setFont(
+            "helvetica",
+            "bold"
+        )
+
+        doc.text(
+            "Overall Percentage:",
+            14,
+            y
+        )
+
+        doc.setFont(
+            "helvetica",
+            "normal"
+        )
+
+        doc.text(
+            `${overallPercentage.toFixed(2)}%`,
+            60,
+            y
+        )
+
+        // Line above table
+
+        doc.line(
+            14,
+            y + 8,
+            196,
+            y + 8
+        )
+
+        autoTable(
+            doc,
+            {
+                startY: y + 15,
+
+                head: [[
+                    "Student Name",
+                    "DOB",
+                    "Semester",
+                    "Subject",
+                    "Marks",
+                    "Out Of Marks",
+                    "Percentage",
+                    "Status"
+                ]],
+
+                body:
+                    movedRecords.map(
+                        (record) => [
+
+                            record.student_name,
+
+                            record.dob,
+
+                            record.semester,
+
+                            record.subject,
+
+                            record.marks,
+
+                            record.out_of_marks,
+
+                            record.percentage,
+
+                            record.status
+                        ]
+                    )
+            }
+        )
+
+        const pageHeight =
+            doc.internal.pageSize.height
+
+        doc.setFontSize(9)
+
+        doc.setFont(
+            "helvetica",
+            "italic"
+        )
+
+        doc.text(
+            "Generated by Student Marks Management System",
+            105,
+            pageHeight - 10,
+            {
+                align: "center"
+            }
+        )
+
+        doc.save(
+            "student_marks_report.pdf"
+        )
     }
 
     const getSortIcon = (column) => {
@@ -668,6 +939,12 @@ function ReportTable({
             }
         >
             Clear Moved Students
+        </button>
+
+        <button
+            onClick={generatePdf}
+        >
+            Generate PDF
         </button>
 
             <h2>
