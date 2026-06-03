@@ -114,6 +114,14 @@ function ReportTable({
         }
     }
 
+    const clearFilters = () => {
+        setStudentNameFilter("")
+        setSemesterFilter("")
+        setSubjectFilter("")
+        setStatusFilter("")
+        setPage(1)
+    }
+
     const deleteRecord = async (id) => {
 
         const confirmed = window.confirm(
@@ -545,20 +553,31 @@ function ReportTable({
                 </p>
             </div>
 
-            <button
-                className="summary-button"
-                onClick={() =>
-                    setShowFilters(
-                        !showFilters
-                    )
-                }
-            >
-                {
-                    showFilters
-                        ? "Hide Filters"
-                        : "Show Filters"
-                }
-            </button>
+            <div className="filter-actions">
+                <button
+                    className="summary-button"
+                    onClick={() =>
+                        setShowFilters(
+                            !showFilters
+                        )
+                    }
+                >
+                    {
+                        showFilters
+                            ? "Hide Filters"
+                            : "Show Filters"
+                    }
+                </button>
+
+                {showFilters ? (
+                    <button
+                        className="summary-button clear-filters-button"
+                        onClick={clearFilters}
+                    >
+                        Clear Filters
+                    </button>
+                ) : null}
+            </div>
 
             {
                 showFilters && (

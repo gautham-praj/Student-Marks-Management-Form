@@ -104,6 +104,49 @@ textarea:focus {
     box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.08);
 }
 
+.input-error {
+    border-color: #dc2626;
+    background: #fff7f7;
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+}
+
+.input-error:focus {
+    border-color: #dc2626;
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.18);
+}
+
+.field-message {
+    font-size: 0.84rem;
+    line-height: 1.35;
+}
+
+.field-hint {
+    color: #6b7280;
+}
+
+.field-error {
+    color: #b91c1c;
+    font-weight: 600;
+}
+
+.form-message {
+    grid-column: 1 / -1;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+}
+
+.form-error {
+    background: rgba(239, 68, 68, 0.08);
+    border-color: rgba(220, 38, 38, 0.18);
+    color: #991b1b;
+    font-weight: 600;
+}
+
+.duplicate-message {
+    margin-top: -2px;
+}
+
 button {
     background: #111111;
     color: #ffffff;
@@ -334,6 +377,26 @@ tbody tr:hover { background: rgba(15,20,30,0.03) }
 .summary-button {
     display: block;
     margin: 6px auto 0;
+}
+
+.filter-actions {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.filter-actions .summary-button {
+    margin: 6px 0 0;
+}
+
+.clear-filters-button {
+    background: #6b7280;
+}
+
+.clear-filters-button:hover {
+    background: #4b5563;
 }
 
 .report-summary {
